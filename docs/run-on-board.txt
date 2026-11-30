@@ -1,0 +1,119 @@
+DTEK-V IMAGE PROCESSING
+=======================
+
+jtagconfig
+
+killall jtagd && jtagd --user-start
+
+
+BLOCK 0 - choose image
+-----------------------------------------
+
+Change "photo.png" to the name of the image you want to use.
+
+INPUT="photo.png"
+
+
+BLOCK 1 - get image size
+-----------------------------------------
+
+WIDTH_HEX=$(xxd -p -s 16 -l 4 "$INPUT")
+HEIGHT_HEX=$(xxd -p -s 20 -l 4 "$INPUT")
+
+WIDTH=$((16#$WIDTH_HEX))
+HEIGHT=$((16#$HEIGHT_HEX))
+
+IMAGE_SIZE=$((WIDTH * HEIGHT * 3))
+
+
+BLOCK 2 - compile the code
+--------------------------
+
+make
+
+
+BLOCK 3 - prepare the image files
+---------------------------------
+
+This creates a small file with the first 24 bytes of the PNG.
+The board uses this to read width and height. 
+And then converts the PNG to raw RGB bytes.
+
+head -c 24 "$INPUT" > png_header.bin
+convert "$INPUT" -depth 8 RGB:input.rgb
+
+
+BLOCK 4 - upload files to the board
+-----------------------------------
+
+dtekv-upload png_header.bin 0x02000000
+dtekv-upload input.rgb 0x02000100
+
+
+BLOCK 5 - run the program
+-------------------------
+
+dtekv-run main.bin
+
+
+Now use the switches on the board.
+
+Filters:
+
+0  Gaussian blur 3x3
+1  Sharpen 3x3
+2  Gray emboss 3x3
+3  Sobel 3x3
+4  Gaussian blur 5x5
+5  Sharpen 5x5
+6  Gray emboss 5x5
+7  Sobel 5x5
+8  Negative
+9  Grayscale
+10 Threshold
+11 Auto contrast
+
+Recommended filter combinations (Modes):
+Useful Modes:
+11 + 1          Photo enhancement: Auto contrast + Sharpen              
+0 + 1 + 11 + 10 Document Enhancing Mode: Gaussian blur + Sharpen + Auto contrast + Threshold
+0 + 3 + 10      Edge detection: Gaussian blur + Sobel + Threshold
+Artistic Modes:
+11 + 2          Embossed Artwork: Auto contrast + Gray emboss 3x3
+9 + 11 + 10     Dramatic B&W: Grayscale + Autocontrast + Threshold
+3 + 10          Manga Style: Sobel 5x5 + Threshold
+11 + 3          Neon Sketch: Auto contrast + Sobel 5x5
+
+Press the button to apply the selected filter.
+
+You can apply more than one filter.
+
+To finish:
+Turn switch 9 ON and press the button.
+
+The display should show OUTPUT and the terminal should print:
+
+Output is ready
+
+The program is now inside an infinite loop, so press:
+
+Ctrl+C
+
+Do NOT reset or turn off the board before downloading the image.
+
+
+BLOCK 6 - download the processed image
+--------------------------------------
+
+dtekv-download output.rgb 0x03000000 $IMAGE_SIZE
+
+
+BLOCK 7 - make the output PNG
+-----------------------------
+
+convert -size ${WIDTH}x${HEIGHT} -depth 8 RGB:output.rgb output.png
+
+
+The final image should now be:
+
+output.png

@@ -1,0 +1,7 @@
+*.o
+*.elf
+*.bin
+*.elf.txt
+*.rgb
+host_demo
+.DS_Store
