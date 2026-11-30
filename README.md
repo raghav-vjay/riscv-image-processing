@@ -66,6 +66,13 @@ PNG ◄── rebuild ◄── raw RGB ◄────JTAG download── final
 
 The board works on uncompressed RGB data, not PNG decoding; the host converts images in both directions with ImageMagick.
 
+### Design decisions
+
+- **Swap pointers, not pixels:** after each filter the input and output buffer pointers trade places, so chaining another filter costs nothing extra and only two buffers are ever needed.
+- **Size check before anything runs:** width and height are read from the PNG header, and an image bigger than the gap between the two buffers (`0x03000000 − 0x02000100` ≈ 16.7 MB) is rejected with a message on the display.
+- **Safe convolution:** each kernel skips the 1- or 2-pixel border it can't cover (those pixels are copied unchanged) and clamps every result to 0–255.
+- **64-bit counters on a 32-bit CPU:** each hardware counter is read as two 32-bit halves (`mcycle` / `mcycleh` and so on), joined, and printed to the JTAG terminal after every filter.
+
 ## Getting started
 
 **On a PC (no hardware):**
