@@ -20,7 +20,7 @@ main.bin: main.elf
 	$(TOOLCHAIN)objdump -D $< > $<.txt
 
 clean:
-	rm -f *.o *.elf *.bin *.elf.txt host_demo
+	rm -f *.o *.elf *.bin *.elf.txt host_demo tests/filter_tests
 
 TOOL_DIR ?= ./tools
 run: main.bin
@@ -30,3 +30,8 @@ run: main.bin
 # Run the same filters on a PC (no board needed): make demo
 demo:
 	gcc -O2 -Wall -Isrc host-demo/host_demo.c src/filters.c src/image.c -lm -o host_demo
+
+# Unit-test the filters on a PC: make test
+test:
+	gcc -O2 -Wall -Isrc tests/filter_tests.c src/filters.c src/image.c -lm -o tests/filter_tests
+	./tests/filter_tests
