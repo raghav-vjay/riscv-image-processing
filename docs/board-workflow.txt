@@ -9,9 +9,9 @@ killall jtagd && jtagd --user-start
 BLOCK 0 - choose image
 -----------------------------------------
 
-Change "photo.png" to the name of the image you want to use.
+Change "examples/char64.png" to the name of the image you want to use.
 
-INPUT="photo.png"
+INPUT="examples/char64.png"
 
 
 BLOCK 1 - get image size

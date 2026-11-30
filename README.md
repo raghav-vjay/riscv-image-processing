@@ -18,14 +18,29 @@
 
 ## Results
 
-| Edge detail | High-contrast threshold |
-| :---: | :---: |
-| <img src="docs/images/board-edge-detail.jpg" width="400" alt="Edge detail output on the board"> | <img src="docs/images/board-high-contrast.jpg" width="400" alt="High-contrast threshold output on the board"> |
-| Fine texture and edges stand out against dark regions. | Thresholding splits the image into pure black and white. |
+### On the board
 
-Reproducible filter chains, generated from the same `src/filters.c` with the PC demo program (CC0 photo):
+Photographed on the lab monitor during testing. Each image was uploaded to the board, processed by the firmware, downloaded as raw RGB and rebuilt as a PNG.
+
+![Outline effect on the board (left) next to the original (right)](docs/images/board-outline-comparison.jpg)
+*Outline / sketch effect: edge detection keeps the contours and removes most of the shading. Our everyday test image.*
+
+| Edge detail | High-contrast threshold | Negative on pixel art |
+| :---: | :---: | :---: |
+| <img src="docs/images/board-edge-detail.jpg" width="270" alt="Edge detail output on the board"> | <img src="docs/images/board-high-contrast.jpg" width="270" alt="High-contrast threshold output on the board"> | <img src="docs/images/board-pixel-art-negative.jpg" width="200" alt="Pixel art after the negative filter"> |
+| Fine texture and edges stand out against dark regions. | Thresholding splits the image into pure black and white. | Every RGB channel is inverted, giving complementary colours. |
+
+These photos document real runs; the exact filter chain used for each one wasn't recorded.
+
+### Reproducible filter chains
+
+Every panel below is the direct output of `src/filters.c`, built for the PC and run with [`host-demo/make_gallery.py`](host-demo/make_gallery.py) (CC0 photo):
 
 ![Filter chains on a CC0 photo](docs/images/pc-demo-coffee.png)
+
+### Test images
+
+[`examples/`](examples) holds the images we test with: `char64.png` (64×64 pixel art, which uploads in seconds over JTAG), `charizard.png`, `cat.png`, `kth.png`, `music.png` (a scanned music score for threshold tests), `coffee.png` (the gallery photo) and `output.png` (a sample downloaded result).
 
 ## Architecture
 
@@ -56,11 +71,11 @@ The board works on uncompressed RGB data, not PNG decoding; the host converts im
 **On a PC (no hardware):**
 
 ```bash
-make test                                    # unit tests for the filters
-make demo                                    # builds ./host_demo
-convert photo.png -depth 8 RGB:in.rgb        # PNG -> raw RGB
-./host_demo in.rgb out.rgb 600 400 0 3 10    # width height, then filter numbers
-convert -size 600x400 -depth 8 RGB:out.rgb out.png
+make test                                       # unit tests for the filters
+make demo                                       # builds ./host_demo
+convert examples/cat.png -depth 8 RGB:in.rgb    # PNG -> raw RGB (870 x 566)
+./host_demo in.rgb out.rgb 870 566 0 3 10       # width height, then filter numbers
+convert -size 870x566 -depth 8 RGB:out.rgb out.png
 ```
 
 **On the DTEK-V board:** needs the `riscv32-unknown-elf-` GCC toolchain and the DTEK-V JTAG tools. Run `make`, then follow [docs/board-workflow.txt](docs/board-workflow.txt) (upload → run → choose filters → download).
@@ -83,7 +98,8 @@ Useful chains: photo enhancement `11 → 1` · edge detection `0 → 3 → 10` �
 | `src/main.c` | Control loop, hardware I/O, buffer management, performance counters |
 | `src/filters.c` | Convolution kernels and pixel transforms |
 | `tests/` | Unit tests for the filters, run on a PC |
-| `host-demo/` | Program that runs the filters on a PC for demos |
+| `host-demo/` | Program that runs the filters on a PC, and the script that builds the gallery |
+| `examples/` | Test images |
 | `course-provided/` | Boot code, linker script, platform library and soft-float library (see `COPYING`) |
 | `docs/` | Project report, board workflow, images |
 

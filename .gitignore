@@ -5,3 +5,4 @@
 *.rgb
 host_demo
 .DS_Store
+tests/filter_tests
